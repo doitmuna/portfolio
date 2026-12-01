@@ -16,31 +16,27 @@ if (themeToggle) {
     const icon = themeToggle.querySelector("i");
 
 
+    function applyTheme(isDark) {
+        document.body.classList.toggle("dark-mode", isDark);
+
+        if (icon) {
+            icon.classList.toggle("fa-sun", isDark);
+            icon.classList.toggle("fa-moon", !isDark);
+        }
+
+        themeToggle.setAttribute(
+            "aria-label",
+            isDark ? "Switch to light mode" : "Switch to dark mode"
+        );
+    }
+
+
     /* ---------------------------------------------
        Load previously saved theme
        --------------------------------------------- */
 
     const savedTheme = localStorage.getItem("theme");
-
-
-    if (savedTheme === "light") {
-
-        document.body.classList.remove("dark-mode");
-
-        if (icon) {
-            icon.classList.remove("fa-moon");
-            icon.classList.add("fa-sun");
-        }
-
-    } else {
-
-        document.body.classList.add("dark-mode");
-
-        if (icon) {
-            icon.classList.remove("fa-sun");
-            icon.classList.add("fa-moon");
-        }
-    }
+    applyTheme(savedTheme !== "light");
 
 
     /* ---------------------------------------------
@@ -49,27 +45,9 @@ if (themeToggle) {
 
     themeToggle.addEventListener("click", function () {
 
-        document.body.classList.toggle("dark-mode");
-
-
-        if (document.body.classList.contains("dark-mode")) {
-
-            if (icon) {
-                icon.classList.remove("fa-sun");
-                icon.classList.add("fa-moon");
-            }
-
-            localStorage.setItem("theme", "dark");
-
-        } else {
-
-            if (icon) {
-                icon.classList.remove("fa-moon");
-                icon.classList.add("fa-sun");
-            }
-
-            localStorage.setItem("theme", "light");
-        }
+        const isDark = !document.body.classList.contains("dark-mode");
+        applyTheme(isDark);
+        localStorage.setItem("theme", isDark ? "dark" : "light");
 
     });
 

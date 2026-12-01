@@ -206,28 +206,7 @@ h3 {
    ===================================================== */
 
 .hero-section {
-    display: flex;
-
-    justify-content: space-between;
-    align-items: flex-end;
-
     margin-bottom: 20px;
-}
-
-
-.profile-photo {
-    width: 100px;
-    height: 129px;
-
-    border-radius: 0;
-
-    object-fit: cover;
-
-    border: 1px solid var(--card-border);
-
-    margin-bottom: 5px;
-
-    background-color: var(--accent-light);
 }
 
 
@@ -532,6 +511,52 @@ ul li::marker {
 }
 
 
+.action-links {
+    display: flex;
+
+    gap: 15px;
+
+    flex-wrap: wrap;
+
+    margin: 25px 0;
+}
+
+
+.action-btn {
+    display: inline-flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    padding: 10px 18px;
+
+    background-color: var(--card-bg);
+
+    border: 1px solid var(--card-border);
+
+    color: var(--text-heading);
+
+    text-decoration: none;
+
+    font-size: 1rem;
+
+    transition:
+        background-color 0.2s ease,
+        border-color 0.2s ease,
+        transform 0.2s ease;
+}
+
+
+.action-btn:hover {
+    background-color: var(--card-hover);
+
+    border-color: var(--accent);
+
+    transform: translateY(-2px);
+}
+
+
 /* =====================================================
    FOOTER
    ===================================================== */
@@ -567,7 +592,7 @@ footer {
 @media (max-width: 600px) {
 
     body {
-        font-size: 15px;
+        font-size: 16px;
 
         padding:
             35px 18px 70px;
@@ -591,23 +616,8 @@ footer {
     }
 
 
-    .hero-section {
-        flex-direction: column-reverse;
-
-        align-items: flex-start;
-
-        gap: 18px;
-    }
-
-
     h1 {
         font-size: 2.0rem;
-    }
-
-
-    .profile-photo {
-        width: 90px;
-        height: 90px;
     }
 
 
@@ -632,12 +642,14 @@ footer {
 
 
     .card-content {
-        padding-right: 25px;
+        padding-right: 32px;
     }
 
 
     .card-icon {
-        top: 20px;
+        top: auto;
+
+        bottom: 16px;
 
         right: 15px;
 

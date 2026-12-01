@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Captioning Using ResNet — Munna Sah</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="../style.css">
+
+</head>
+
+<body class="dark-mode">
+
+    <div class="container">
+
+        <header>
+
+            <nav>
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+                <a href="../cp-notes.html">
+                    CP Notes
+                </a>
+
+                <a href="../projects.html" class="active">
+                    Projects
+                </a>
+
+                <a href="https://codeforces.com/profile/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Codeforces
+                </a>
+
+                <a href="https://github.com/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    GitHub
+                </a>
+
+            </nav>
+
+            <button class="theme-toggle"
+                id="themeToggle"
+                aria-label="Toggle dark mode">
+
+                <i class="fa-regular fa-sun"></i>
+
+            </button>
+
+        </header>
+
+
+        <main>
+
+            <article class="article">
+
+                <h1>
+                    Image Captioning Using ResNet
+                </h1>
+
+                <p>
+                    A from-scratch image captioning system combining a
+                    custom ResNet-18-style visual encoder with an LSTM
+                    language decoder trained on Flickr8k.
+                </p>
+
+
+                <p>
+                    <strong>Project:</strong>
+                    Computer Vision • Deep Learning • Natural Language Processing
+                </p>
+
+
+                <div class="action-links">
+
+                    <a href="https://github.com/doitmuna/image-captioning-resnet"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-brands fa-github"></i>
+                        GitHub Repository
+
+                    </a>
+
+
+                    <a href="https://image-captioning-resnet-odolvra5bkmyxzej2wffes.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        Live Demo
+
+                    </a>
+
+                </div>
+
+
+                <h2>
+                    Overview
+                </h2>
+
+                <p>
+                    The system converts an input image into a natural-language
+                    description using a convolutional image encoder and an
+                    autoregressive LSTM decoder.
+                </p>
+
+
+                <pre>
+Image
+  ↓
+Custom ResNet Encoder
+  ↓
+512-D Image Feature
+  ↓
+LSTM Decoder
+  ↓
+Word Probabilities
+  ↓
+Generated Caption
+                </pre>
+
+
+                <h2>
+                    Architecture
+                </h2>
+
+                <p>
+                    The visual encoder is a custom ResNet-18-style architecture
+                    implemented without pretrained weights. The resulting
+                    512-dimensional representation is used to initialize the
+                    hidden and cell states of the LSTM decoder.
+                </p>
+
+
+                <h2>
+                    Encoder
+                </h2>
+
+                <p>
+                    The encoder processes a 224 × 224 RGB image through
+                    convolutional and residual stages.
+                </p>
+
+                <pre>
+Input
+224 × 224 × 3
+
+↓
+
+64 channels
+
+↓
+
+128 channels
+
+↓
+
+256 channels
+
+↓
+
+512 channels
+
+↓
+
+Adaptive Average Pooling
+
+↓
+
+512-dimensional feature vector
+                </pre>
+
+
+                <h2>
+                    Decoder
+                </h2>
+
+                <p>
+                    The decoder uses a 256-dimensional word embedding and an
+                    LSTM with 512 hidden units. The image representation
+                    initializes the recurrent state, after which the decoder
+                    predicts the caption one token at a time.
+                </p>
+
+
+                <h2>
+                    Mathematical Formulation
+                </h2>
+
+                <p>
+                    A residual block can be expressed as:
+                </p>
+
+                <pre>
+y = ReLU(F(x) + x)
+                </pre>
+
+                <p>
+                    The LSTM maintains a hidden state and cell state:
+                </p>
+
+                <pre>
+i_t = σ(W_i x_t + U_i h_(t-1) + b_i)
+
+f_t = σ(W_f x_t + U_f h_(t-1) + b_f)
+
+o_t = σ(W_o x_t + U_o h_(t-1) + b_o)
+
+c_t = f_t ⊙ c_(t-1) + i_t ⊙ c~_t
+
+h_t = o_t ⊙ tanh(c_t)
+                </pre>
+
+                <p>
+                    The decoder predicts the next vocabulary token using:
+                </p>
+
+                <pre>
+p(y_t | y_&lt;t, I)
+=
+softmax(W h_t + b)
+                </pre>
+
+                <p>
+                    The training objective is next-token cross-entropy:
+                </p>
+
+                <pre>
+L = - Σ_t log p(y_t* | y_&lt;t*, I)
+                </pre>
+
+
+                <h2>
+                    Dataset
+                </h2>
+
+                <p>
+                    The model was trained and evaluated on Flickr8k using
+                    image-level train, validation, and test splits.
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+
+                    <tr>
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Split
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Images
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Captions
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            Train
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            6,000
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            30,000
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            Validation
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            1,000
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            5,000
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px;">
+                            Test
+                        </td>
+
+                        <td style="padding:10px;">
+                            1,000
+                        </td>
+
+                        <td style="padding:10px;">
+                            5,000
+                        </td>
+                    </tr>
+
+                </table>
+
+
+                <h2>
+                    Training
+                </h2>
+
+                <p>
+                    The baseline model was trained from scratch for 15 epochs
+                    using Adam optimization, teacher forcing, and
+                    cross-entropy loss with padding tokens ignored.
+                </p>
+
+                <pre>
+Batch size       = 32
+Learning rate    = 1e-4
+Weight decay     = 1e-5
+Epochs           = 15
+Vocabulary       = 2,541
+Embedding size   = 256
+Hidden size      = 512
+                </pre>
+
+
+                <h2>
+                    Evaluation
+                </h2>
+
+                <p>
+                    Evaluation was performed on 1,000 test images using
+                    multiple automatic captioning metrics.
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+
+                    <tr>
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Metric
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Score
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            BLEU-1
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.5136
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            BLEU-2
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.3213
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            BLEU-3
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.1955
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            BLEU-4
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.1223
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            METEOR
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.3151
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px;">
+                            ROUGE-L
+                        </td>
+
+                        <td style="padding:10px;">
+                            0.3833
+                        </td>
+                    </tr>
+
+                </table>
+
+
+                <h2>
+                    Qualitative Analysis
+                </h2>
+
+                <p>
+                    The baseline model generally captures broad scene
+                    information but can make mistakes in object identity,
+                    object counting, attributes, and interactions between
+                    multiple objects or people.
+                </p>
+
+                <p>
+                    Representative failure cases are stored in the repository
+                    under <code>results/failure_cases.json</code>.
+                </p>
+
+
+                <h2>
+                    Limitations
+                </h2>
+
+                <ul>
+
+                    <li>
+                        The image is compressed into a single global feature vector.
+                    </li>
+
+                    <li>
+                        Fine-grained spatial relationships are difficult to preserve.
+                    </li>
+
+                    <li>
+                        The model can confuse visually similar objects.
+                    </li>
+
+                    <li>
+                        Out-of-distribution images can produce plausible but incorrect captions.
+                    </li>
+
+                </ul>
+
+
+                <h2>
+                    Future Work
+                </h2>
+
+                <p>
+                    A natural next experiment is to replace the single global
+                    image feature with spatial attention over the convolutional
+                    feature map.
+                </p>
+
+                <pre>
+Baseline:
+
+ResNet → Global Feature → LSTM → Caption
+
+
+Potential extension:
+
+ResNet Feature Map → Spatial Attention → LSTM → Caption
+                </pre>
+
+
+                <h2>
+                    Resources
+                </h2>
+
+                <p>
+
+                    <a href="https://github.com/doitmuna/image-captioning-resnet"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        GitHub Repository
+
+                    </a>
+
+                    &nbsp; • &nbsp;
+
+                    <a href="https://image-captioning-resnet-odolvra5bkmyxzej2wffes.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer">
+
+                        Live Streamlit Demo
+
+                    </a>
+
+                </p>
+
+
+                <p style="margin-top:50px;">
+
+                    <a href="../projects.html">
+                        ← Back to Projects
+                    </a>
+
+                </p>
+
+            </article>
+
+        </main>
+
+
+        <footer>
+
+            © 2026 Munna Sah
+
+        </footer>
+
+    </div>
+
+
+    <script src="../script.js"></script>
+
+</body>
+
+</html>
