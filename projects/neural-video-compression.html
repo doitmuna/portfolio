@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Neural Video Compression — Munna Sah</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="../style.css">
+
+</head>
+
+<body class="dark-mode">
+
+    <div class="container">
+
+        <header>
+
+            <nav>
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+                <a href="../cp-notes.html">
+                    CP Notes
+                </a>
+
+                <a href="../projects.html" class="active">
+                    Projects
+                </a>
+
+                <a href="https://codeforces.com/profile/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Codeforces
+                </a>
+
+                <a href="https://github.com/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    GitHub
+                </a>
+
+            </nav>
+
+            <button class="theme-toggle"
+                id="themeToggle"
+                aria-label="Toggle dark mode">
+
+                <i class="fa-regular fa-sun"></i>
+
+            </button>
+
+        </header>
+
+
+        <main>
+
+            <article class="article">
+
+                <h1>
+                    Neural Video Compression
+                </h1>
+
+                <p>
+                    A PyTorch-based neural video compression prototype built
+                    entirely from scratch with learned motion estimation,
+                    differentiable warping, residual coding, Gaussian entropy
+                    modeling, and rate-distortion optimization.
+                </p>
+
+
+                <p>
+                    <strong>Project:</strong>
+                    Deep Learning • Computer Vision • Video Compression
+                </p>
+
+
+                <div class="action-links">
+
+                    <a href="https://github.com/doitmuna/Neural-Video-Compression"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-brands fa-github"></i>
+                        GitHub Repository
+
+                    </a>
+
+
+                    <a href="https://neural-video-compression-doitmuna.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        Live Demo
+
+                    </a>
+
+                </div>
+
+
+                <h2>
+                    Overview
+                </h2>
+
+                <p>
+                    Consecutive video frames share heavy temporal redundancy.
+                    Rather than encoding every frame independently, the model
+                    predicts optical flow from the previous frame, warps it to
+                    form a motion prediction, and compresses only the residual
+                    frame through a learned autoencoder.
+                </p>
+
+
+                <pre>
+Previous Frame + Current Frame
+  ↓
+Motion Estimation CNN → 2-Channel Optical Flow
+  ↓
+Differentiable Warping → Motion Prediction
+  ↓
+Residual Frame (3 × 256 × 448) = Current Frame − Motion Prediction
+  ↓
+Residual Encoder → Latent (64 × 32 × 56) → Quantization (STE)
+  ↓
+Residual Decoder → Reconstructed Residual
+  ↓
+Motion Prediction + Reconstructed Residual → Reconstructed Frame
+                </pre>
+
+
+                <h2>
+                    Reconstruction Example
+                </h2>
+
+                <p>
+                    Comparison between the target frame and the frame
+                    reconstructed by the trained neural codec on the held-out
+                    test set:
+                </p>
+
+                <img src="../assets/neural-video-compression.png"
+                    alt="Neural Video Compression test reconstruction comparison"
+                    style="
+                        width:100%;
+                        height:auto;
+                        border:1px solid var(--card-border);
+                        background:var(--card-bg);
+                        margin:20px 0 30px;
+                    ">
+
+
+                <h2>
+                    Evaluation
+                </h2>
+
+                <p>
+                    Evaluated on the held-out test set as well as an external
+                    854 × 480 (24 FPS) video across 1,691 frames processed at
+                    448 × 256 internal resolution:
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+
+                    <tr>
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Metric
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Result
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            PSNR
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            27.92 dB
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            MSE
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.001615
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px;">
+                            Learned BPP
+                        </td>
+
+                        <td style="padding:10px;">
+                            1.171961
+                        </td>
+                    </tr>
+
+                </table>
+
+
+                <h2>
+                    Limitations &amp; Future Work
+                </h2>
+
+                <ul>
+
+                    <li>
+                        Operates internally at 448 × 256 resolution and uses a
+                        learned Gaussian entropy estimate rather than an
+                        arithmetic-coded bitstream.
+                    </li>
+
+                    <li>
+                        Future improvements include actual arithmetic entropy
+                        coding, multi-frame temporal context, perceptual losses
+                        (SSIM / LPIPS), and audio track preservation.
+                    </li>
+
+                </ul>
+
+
+                <h2>
+                    Resources
+                </h2>
+
+                <p>
+
+                    <a href="https://github.com/doitmuna/Neural-Video-Compression"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        GitHub Repository
+                    </a>
+
+                    &nbsp; • &nbsp;
+
+                    <a href="https://neural-video-compression-doitmuna.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Live Streamlit Demo
+                    </a>
+
+                </p>
+
+
+                <p style="margin-top:50px;">
+
+                    <a href="../projects.html">
+                        ← Back to Projects
+                    </a>
+
+                </p>
+
+            </article>
+
+        </main>
+
+
+        <footer>
+
+            © 2026 Munna Sah
+
+        </footer>
+
+    </div>
+
+
+    <script src="../script.js"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Image Compression Using Deep Learning — Munna Sah</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="../style.css">
+
+</head>
+
+<body class="dark-mode">
+
+    <div class="container">
+
+        <header>
+
+            <nav>
+
+                <a href="../index.html">
+                    Home
+                </a>
+
+                <a href="../cp-notes.html">
+                    CP Notes
+                </a>
+
+                <a href="../projects.html" class="active">
+                    Projects
+                </a>
+
+                <a href="https://codeforces.com/profile/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    Codeforces
+                </a>
+
+                <a href="https://github.com/doitmuna"
+                    target="_blank"
+                    rel="noopener noreferrer">
+                    GitHub
+                </a>
+
+            </nav>
+
+            <button class="theme-toggle"
+                id="themeToggle"
+                aria-label="Toggle dark mode">
+
+                <i class="fa-regular fa-sun"></i>
+
+            </button>
+
+        </header>
+
+
+        <main>
+
+            <article class="article">
+
+                <h1>
+                    Image Compression Using Deep Learning
+                </h1>
+
+                <p>
+                    A from-scratch learned image compression prototype using a
+                    convolutional autoencoder, latent-space quantization,
+                    Gaussian entropy modeling, and Huffman coding into an actual
+                    compressed binary stream.
+                </p>
+
+
+                <p>
+                    <strong>Project:</strong>
+                    Deep Learning • Computer Vision • Data Compression
+                </p>
+
+
+                <div class="action-links">
+
+                    <a href="https://github.com/doitmuna/learned-image-compression"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-brands fa-github"></i>
+                        GitHub Repository
+
+                    </a>
+
+
+                    <a href="https://doitmuna-learned-image-compression-app-t7zyyy.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="action-btn">
+
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                        Live Demo
+
+                    </a>
+
+                </div>
+
+
+                <h2>
+                    Overview
+                </h2>
+
+                <p>
+                    Instead of hand-designed transforms such as JPEG, this
+                    prototype learns a compact latent image representation
+                    directly from DIV2K image crops and encodes discrete
+                    quantized latent symbols into a <code>.bin</code> bitstream.
+                </p>
+
+
+                <pre>
+Input Image (3 × 256 × 256)
+  ↓
+CNN Encoder
+  ↓
+Latent Representation (96 × 16 × 16)
+  ↓
+Uniform Quantization: ŷ = round(y / q)
+  ↓
+Huffman Encoding → Compressed .bin Stream
+  ↓
+Huffman Decoding → Dequantization → CNN Decoder → Reconstructed Image
+                </pre>
+
+
+                <h2>
+                    Architecture
+                </h2>
+
+                <p>
+                    The convolutional encoder downsamples a 256 × 256 RGB crop
+                    through five convolutional stages into a 96 × 16 × 16 latent
+                    tensor. The decoder reverses this progression to reconstruct
+                    the RGB image.
+                </p>
+
+                <pre>
+Encoder:
+3 × 256 × 256 → 64 × 128 × 128 → 128 × 64 × 64 → 192 × 32 × 32 → 128 × 16 × 16 → 96 × 16 × 16
+
+Decoder:
+96 × 16 × 16 → 128 × 32 × 32 → 192 × 64 × 64 → 128 × 128 × 128 → 64 × 256 × 256 → 3 × 256 × 256
+                </pre>
+
+
+                <h2>
+                    Quantization &amp; Rate-Distortion
+                </h2>
+
+                <p>
+                    Continuous latent features are discretized with quantization
+                    step <em>q</em>, and reconstruction distortion is balanced
+                    against coding rate using the rate-distortion formulation:
+                </p>
+
+                <pre>
+ŷ = round(y / q)
+y_dequantized = q · ŷ
+L = R + λD
+                </pre>
+
+
+                <h2>
+                    Evaluation
+                </h2>
+
+                <p>
+                    Evaluated on the DIV2K validation set (256 × 256 crops) and
+                    end-to-end binary Huffman encoding on an unseen test image:
+                </p>
+
+                <table style="width:100%; border-collapse:collapse; margin:20px 0;">
+
+                    <tr>
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            Benchmark
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            BPP
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            PSNR
+                        </th>
+
+                        <th style="text-align:left; padding:10px; border-bottom:1px solid var(--card-border);">
+                            SSIM
+                        </th>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            DIV2K Validation Baseline
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            1.2898
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            23.10 dB
+                        </td>
+
+                        <td style="padding:10px; border-bottom:1px solid var(--card-border);">
+                            0.6250
+                        </td>
+                    </tr>
+
+                    <tr>
+                        <td style="padding:10px;">
+                            Huffman Binary Run (10,254 bytes, 19.17× CR)
+                        </td>
+
+                        <td style="padding:10px;">
+                            1.2517
+                        </td>
+
+                        <td style="padding:10px;">
+                            21.02 dB
+                        </td>
+
+                        <td style="padding:10px;">
+                            0.6274
+                        </td>
+                    </tr>
+
+                </table>
+
+
+                <h2>
+                    Limitations &amp; Future Work
+                </h2>
+
+                <ul>
+
+                    <li>
+                        This baseline prototype does not yet outperform JPEG on
+                        rate-distortion efficiency and operates on 256 × 256
+                        crops.
+                    </li>
+
+                    <li>
+                        Next extensions include adding a learned hyperprior and
+                        context-based probability model trained directly under
+                        joint rate-distortion loss across multiple λ points.
+                    </li>
+
+                </ul>
+
+
+                <h2>
+                    Resources
+                </h2>
+
+                <p>
+
+                    <a href="https://github.com/doitmuna/learned-image-compression"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        GitHub Repository
+                    </a>
+
+                    &nbsp; • &nbsp;
+
+                    <a href="https://doitmuna-learned-image-compression-app-t7zyyy.streamlit.app"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Live Streamlit Demo
+                    </a>
+
+                </p>
+
+
+                <p style="margin-top:50px;">
+
+                    <a href="../projects.html">
+                        ← Back to Projects
+                    </a>
+
+                </p>
+
+            </article>
+
+        </main>
+
+
+        <footer>
+
+            © 2026 Munna Sah
+
+        </footer>
+
+    </div>
+
+
+    <script src="../script.js"></script>
+
+</body>
+
+</html>
